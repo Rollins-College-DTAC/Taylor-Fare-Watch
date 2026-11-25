@@ -3,7 +3,7 @@
   "configurations": [
     {
       "name": "dashboard",
-      "runtimeExecutable": "python",
+      "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "uv", "run", "streamlit", "run", "dashboard/app.py", "--server.port", "8501", "--server.headless", "true"],
       "port": 8501
     }

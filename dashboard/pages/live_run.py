@@ -43,16 +43,15 @@ if CLOUD:
 else:
     st.caption("Refreshes every 5 seconds. Locally each step logs the moment it starts, so this chart is truly live.")
 
-conn = get_connection()
-if conn is None:
-    st.info("No data yet. Locally, run the agent (`python -m agent.main`); in the cloud, run the "
-            "`pipeline` workflow from the repo's Actions tab.")
-    st.stop()
-
-
 @st.fragment(run_every=5)
 def live_section() -> None:
+    # Checked inside the fragment so a page opened before the first import picks up the
+    # database once the agent creates it (only the fragment reruns every 5 seconds).
     conn = get_connection()
+    if conn is None:
+        st.info("No data yet. Locally, run the agent (`python -m agent.main`); in the cloud, run the "
+                "`pipeline` workflow from the repo's Actions tab.")
+        return
     run = latest_run(conn)
     if run is None:
         st.info("No imports processed yet.")
