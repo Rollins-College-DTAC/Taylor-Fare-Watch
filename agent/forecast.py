@@ -26,7 +26,8 @@ def mape(actual: list[float], predicted: list[float]) -> float:
 
 
 def forecast_cheapest_fare(
-    series: list[float], horizon: int = 7, holdout: int = 7, seasonal_periods: int = SEASONAL_PERIODS
+    series: list[float], horizon: int = 7, holdout: int = 7, seasonal_periods: int = SEASONAL_PERIODS,
+    damped: bool = False,
 ) -> dict:
     """Backtest on the last `holdout` points, then forecast `horizon` steps past the end of
     the whole series with a 95% prediction interval."""
@@ -39,14 +40,14 @@ def forecast_cheapest_fare(
     # result correctly; a plain list/ndarray trips an internal statsmodels AttributeError.
     train_series = pd.Series(train)
     backtest_model = ETSModel(
-        train_series, trend="add", seasonal="add", seasonal_periods=seasonal_periods
+        train_series, trend="add", damped_trend=damped, seasonal="add", seasonal_periods=seasonal_periods
     ).fit(disp=False)
     backtest_forecast = backtest_model.forecast(holdout).tolist()
     naive_forecast = [train[-1]] * holdout
 
     full_series = pd.Series(series)
     full_model = ETSModel(
-        full_series, trend="add", seasonal="add", seasonal_periods=seasonal_periods
+        full_series, trend="add", damped_trend=damped, seasonal="add", seasonal_periods=seasonal_periods
     ).fit(disp=False)
     prediction = full_model.get_prediction(start=len(series), end=len(series) + horizon - 1)
     summary = prediction.summary_frame(alpha=0.05)

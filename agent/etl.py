@@ -17,6 +17,7 @@ import hashlib
 import json
 import shutil
 import sqlite3
+import dataclasses
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -34,6 +35,9 @@ from agent.runlog import open_incident, step
 
 IMPORT_SUFFIXES = (".csv", ".json")
 RAW_TABLE = "quotes_raw"
+# Feeds whose fields arrive as clean data: classify and extract use the free rules expert.
+# The feed name is self-declared by the file; rules still check every note for injection.
+STRUCTURED_FEEDS = {"serpapi-google-flights"}
 REDACTED_TABLE = "quotes_redacted"
 VALIDATED_TABLE = "quotes_validated"
 QUARANTINED_TABLE = "quotes_quarantined"
@@ -296,8 +300,9 @@ def process_file(
                      f"moved to {paths.processed.name}/{dest.name}")
 
     redacted = redact_step(ctx, raw_db, records)
-    classifications, injected = classify_step(ctx, settings, client, redacted)
-    extractions = extract_step(ctx, settings, client, redacted, injected)
+    parse_settings = dataclasses.replace(settings, structured_feed=feed in STRUCTURED_FEEDS)
+    classifications, injected = classify_step(ctx, parse_settings, client, redacted)
+    extractions = extract_step(ctx, parse_settings, client, redacted, injected)
     validated = validate_step(ctx, raw_db, redacted, classifications, extractions, injected)
     cheapest_nonstop_usd = load_step(ctx, settings, validated)
     decision = decide_and_act(

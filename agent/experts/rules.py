@@ -32,7 +32,7 @@ def parse_carrier(value) -> str | None:
 
 
 def parse_flight_number(value) -> str | None:
-    match = re.fullmatch(r"\s*([A-Za-z]{2})[\s-]?(\d{3,4})\s*", str(value or ""))
+    match = re.fullmatch(r"\s*([A-Za-z][A-Za-z0-9]|[0-9][A-Za-z])[\s-]?(\d{1,4})\s*", str(value or ""))
     return f"{match.group(1).upper()}{match.group(2)}" if match else None
 
 

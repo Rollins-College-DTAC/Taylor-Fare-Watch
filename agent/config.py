@@ -91,6 +91,7 @@ class Settings:
     departure_month: int
     jev_model: str = "jev-latest"
     clairic_enabled: bool = False
+    structured_feed: bool = False  # set per file by etl.py for feeds that arrive as clean data
 
 
 def load_settings(path: Path | None = None) -> Settings:

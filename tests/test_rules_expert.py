@@ -11,7 +11,8 @@ def test_parse_carrier_handles_every_generator_spelling():
     for code, names in spellings.items():
         for name in names:
             assert rules.parse_carrier(name) == code, name
-    assert rules.parse_carrier("Spirit") is None
+    assert rules.parse_carrier("Spirit") == "NK"  # real carriers are known since the SerpApi feed
+    assert rules.parse_carrier("Air Canada") is None
     assert rules.parse_carrier(None) is None
 
 
