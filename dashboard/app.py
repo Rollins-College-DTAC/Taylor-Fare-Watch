@@ -24,7 +24,8 @@ st.set_page_config(page_title="Fare Watch", page_icon="✈️", layout="wide")
 PAGES_DIR = Path(__file__).resolve().parent / "pages"
 
 pages = [
-    st.Page(str(PAGES_DIR / "live_run.py"), title="Live run", icon="\U0001F6EB", default=True),
+    st.Page(str(PAGES_DIR / "fares.py"), title="Fares", icon="\U0001F4B2", default=True),
+    st.Page(str(PAGES_DIR / "live_run.py"), title="Live run", icon="\U0001F6EB"),
     st.Page(str(PAGES_DIR / "data_page.py"), title="Data", icon="\U0001F5C2️"),
     st.Page(str(PAGES_DIR / "models_moe.py"), title="Models (MoE)", icon="\U0001F9E0"),
     st.Page(str(PAGES_DIR / "pipeline_history.py"), title="Pipeline history", icon="\U0001F4DC"),

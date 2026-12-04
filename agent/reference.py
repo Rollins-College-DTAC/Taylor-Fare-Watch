@@ -16,7 +16,21 @@ CARRIER_ALIASES = {
     "prairiewings": "PW", "prairiewingsair": "PW", "prairie": "PW", "pw": "PW",
     "gulfcoastairways": "GC", "gulfcoast": "GC", "gc": "GC",
 }
-CARRIER_CODES = ("LK", "RJ", "PW", "GC")
+# Real carriers on Chicago to Cancun, as Google Flights (via SerpApi) names them.
+REAL_CARRIER_ALIASES = {
+    "american": "AA", "americanairlines": "AA", "aa": "AA",
+    "united": "UA", "unitedairlines": "UA", "ua": "UA",
+    "southwest": "WN", "southwestairlines": "WN", "wn": "WN",
+    "frontier": "F9", "frontierairlines": "F9", "f9": "F9",
+    "spirit": "NK", "spiritairlines": "NK", "nk": "NK",
+    "volaris": "Y4", "y4": "Y4",
+    "vivaaerobus": "VB", "viva": "VB", "vb": "VB",
+    "aeromexico": "AM", "am": "AM",
+    "delta": "DL", "deltaairlines": "DL", "dl": "DL",
+    "suncountry": "SY", "suncountryairlines": "SY", "sy": "SY",
+}
+CARRIER_ALIASES |= REAL_CARRIER_ALIASES
+CARRIER_CODES = ("LK", "RJ", "PW", "GC", *dict.fromkeys(REAL_CARRIER_ALIASES.values()))
 ORIGIN_CODES = ("ORD", "MDW")
 DESTINATION_CODES = ("CUN",)
 CATEGORIES = ("scarcity", "price_hold", "inclusions", "refund_policy", "price_drop", "none")

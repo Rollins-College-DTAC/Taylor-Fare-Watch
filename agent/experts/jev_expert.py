@@ -55,11 +55,18 @@ def to_probs(reply: dict, questions: dict) -> dict:
 
 
 def answer(note: str, questions: dict, model: str) -> JevReply:
+    reply, model_used, input_tokens, output_tokens, latency_ms = ask(note, questions, model)
+    return JevReply(probs=to_probs(reply, questions), model=model_used, input_tokens=input_tokens,
+                    output_tokens=output_tokens, latency_ms=latency_ms)
+
+
+def ask(state: str, questions: dict, model: str) -> tuple[dict, str, int, int, int]:
+    """Any questions file: (raw reply, model that answered, input tokens, output tokens, latency ms)."""
     api_key = os.environ.get("TYPESAFE_API_KEY", "").strip()
     if not api_key:
         raise JevUnavailable("TYPESAFE_API_KEY is not set")
 
-    body = json.dumps({"model": model, "state": note, "questions": questions}).encode("utf-8")
+    body = json.dumps({"model": model, "state": state, "questions": questions}).encode("utf-8")
     request = urllib.request.Request(
         API_URL, data=body, method="POST",
         headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
@@ -74,11 +81,6 @@ def answer(note: str, questions: dict, model: str) -> JevReply:
         raise JevUnavailable(f"request failed ({exc.__class__.__name__})") from None
     latency_ms = round((time.perf_counter() - start) * 1000)
 
-    usage = reply.get("usage") or {}
-    return JevReply(
-        probs=to_probs(reply, questions),
-        model=str(reply.get("model", model)),
-        input_tokens=int(usage.get("input_tokens", 0)),
-        output_tokens=int(usage.get("output_tokens", 0)),
-        latency_ms=latency_ms,
-    )
+    usage = reply.get("usage") or {} if isinstance(reply, dict) else {}
+    return (reply, str(reply.get("model", model)) if isinstance(reply, dict) else model,
+            int(usage.get("input_tokens", 0)), int(usage.get("output_tokens", 0)), latency_ms)

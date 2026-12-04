@@ -79,6 +79,30 @@ CREATE VIEW IF NOT EXISTS gold_imports AS
   SELECT * FROM imports WHERE published = 1;
 CREATE VIEW IF NOT EXISTS gold_quotes AS
   SELECT q.* FROM quotes q JOIN imports i ON q.run_id = i.run_id WHERE i.published = 1;
+-- Context for the Fares page (agent/indicators.py). Display data: written by the fetch, never
+-- read by the pipeline or a model. Upserts keep one row per key, so history builds up over time.
+CREATE TABLE IF NOT EXISTS price_history (
+  depart_date TEXT, observed_on TEXT, lowest_usd REAL, fetched_at TEXT,
+  PRIMARY KEY (depart_date, observed_on)
+);
+CREATE TABLE IF NOT EXISTS price_insights (
+  depart_date TEXT, fetched_at TEXT, lowest_usd REAL, price_level TEXT,
+  typical_low_usd REAL, typical_high_usd REAL, PRIMARY KEY (depart_date, fetched_at)
+);
+CREATE TABLE IF NOT EXISTS fx_rates (rate_date TEXT PRIMARY KEY, mxn_per_usd REAL, fetched_at TEXT);
+CREATE TABLE IF NOT EXISTS news_stories (
+  link TEXT PRIMARY KEY, title TEXT, source TEXT, published_at TEXT, first_seen_at TEXT
+);
+CREATE TABLE IF NOT EXISTS holidays (
+  country TEXT, holiday_date TEXT, name TEXT, PRIMARY KEY (country, holiday_date, name)
+);
+CREATE TABLE IF NOT EXISTS travel_advisories (checked_at TEXT PRIMARY KEY, level INTEGER, title TEXT, link TEXT);
+CREATE TABLE IF NOT EXISTS storm_checks (checked_at TEXT PRIMARY KEY, active_storms INTEGER, names TEXT);
+CREATE TABLE IF NOT EXISTS jet_fuel_prices (price_date TEXT PRIMARY KEY, usd_per_gallon REAL, fetched_at TEXT);
+CREATE TABLE IF NOT EXISTS news_sentiment (
+  link TEXT PRIMARY KEY, score REAL, label INTEGER, probs_json TEXT, injection_prob REAL,
+  expert TEXT, prompt_version TEXT, rated_at TEXT
+);
 """
 
 MAX_LOGGED_TEXT = 80  # long text values are shortened in sql_log

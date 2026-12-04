@@ -1,13 +1,14 @@
 """Pydantic schemas every expert's output must pass, whichever expert produced it.
 
 Type checks catch malformed output; the business checks catch values that are well-formed
-but impossible for this case study (a departure outside April 2027, a negative fare).
+but impossible for this case study (a simulated departure outside April 2027, a live fare for a
+flight that already left, a negative fare).
 Pass the settings as validation context: Quote.model_validate(data, context=settings).
 """
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, model_validator
@@ -28,7 +29,7 @@ class QuoteExtraction(BaseModel):
 
     quote_id: str | None
     carrier_code: Carrier | None
-    flight_number: str | None = Field(pattern=r"^[A-Z]{2}\d{3,4}$")
+    flight_number: str | None = Field(pattern=r"^([A-Z][A-Z0-9]|[0-9][A-Z])\d{1,4}$")  # LK330, F91234, WN22
     origin: Origin | None
     destination: Literal["CUN"] | None
     depart_date: date | None
@@ -47,11 +48,13 @@ class QuoteExtraction(BaseModel):
     @model_validator(mode="after")
     def business_rules(self, info: ValidationInfo) -> "QuoteExtraction":
         settings: Settings | None = info.context
-        if settings and self.depart_date and (
-            (self.depart_date.year, self.depart_date.month)
-            != (settings.departure_year, settings.departure_month)
-        ):
-            raise ValueError(f"depart_date {self.depart_date} is outside the tracked month")
+        if settings and self.depart_date:
+            if settings.structured_feed:  # live fares search a rolling window from today
+                today = date.today()
+                if not today <= self.depart_date <= today + timedelta(days=365):
+                    raise ValueError(f"depart_date {self.depart_date} is not between today and a year from now")
+            elif (self.depart_date.year, self.depart_date.month) != (settings.departure_year, settings.departure_month):
+                raise ValueError(f"depart_date {self.depart_date} is outside the tracked month")
         if self.depart_date and self.return_date and self.return_date <= self.depart_date:
             raise ValueError("return_date must be after depart_date")
         if (self.fare_amount is None) != (self.fare_currency is None):

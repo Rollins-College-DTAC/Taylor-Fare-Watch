@@ -26,6 +26,8 @@ def route(task: Task, settings: Settings, tokens_used_today: int) -> RouteDecisi
         return RouteDecision("rules", "kill switch is on")
     if tokens_used_today >= settings.max_tokens_per_day:
         return RouteDecision("rules", "daily token budget exhausted")
+    if settings.structured_feed and task in ("classify", "extract"):
+        return RouteDecision("rules", "structured feed: fields arrive as clean data, no model needed")
 
     if task == "classify":
         if settings.jev_enabled:
