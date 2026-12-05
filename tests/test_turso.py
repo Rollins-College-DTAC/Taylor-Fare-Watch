@@ -80,6 +80,7 @@ def turso_env(monkeypatch):
     url = f"http://127.0.0.1:{server.server_address[1]}"
     monkeypatch.setenv("TURSO_DATABASE_URL", url)
     monkeypatch.setenv("TURSO_AUTH_TOKEN", TOKEN)
+    monkeypatch.setenv("FAREWATCH_USE_TURSO", "1")
     yield url
     server.shutdown()
 
@@ -134,4 +135,16 @@ def test_credentials_pasted_with_a_trailing_newline_are_stripped(monkeypatch):
 
     monkeypatch.setenv("TURSO_DATABASE_URL", "libsql://db.turso.io\n")
     monkeypatch.setenv("TURSO_AUTH_TOKEN", " token\n")
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    assert turso_credentials() == ("libsql://db.turso.io", "token")
+
+
+def test_local_runs_ignore_turso_keys_in_env(monkeypatch, tmp_path):
+    from agent.config import turso_credentials
+
+    monkeypatch.setenv("TURSO_DATABASE_URL", "libsql://db.turso.io")
+    monkeypatch.setenv("TURSO_AUTH_TOKEN", "token")
+    assert turso_credentials() is None
+    assert isinstance(open_db(Paths.under(tmp_path).sqlite), sqlite3.Connection)
+    monkeypatch.setenv("FAREWATCH_USE_TURSO", "1")
     assert turso_credentials() == ("libsql://db.turso.io", "token")

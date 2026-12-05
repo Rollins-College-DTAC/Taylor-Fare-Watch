@@ -66,9 +66,19 @@ def anthropic_client_kwargs() -> dict:
     return {"default_headers": {"anthropic-workspace-id": workspace_id}} if workspace_id else {}
 
 
+def in_cloud() -> bool:
+    """True inside GitHub Actions, or when FAREWATCH_USE_TURSO=1 forces Turso on this machine.
+    (Streamlit Cloud reads Turso from its own secrets in dashboard/db.py.)"""
+    return (os.environ.get("GITHUB_ACTIONS", "").lower() == "true"
+            or os.environ.get("FAREWATCH_USE_TURSO", "").strip().lower() in ("1", "true", "yes"))
+
+
 def turso_credentials() -> tuple[str, str] | None:
-    """(TURSO_DATABASE_URL, TURSO_AUTH_TOKEN) when both are set; then the agent uses Turso for
-    both stores (agent/turso.py) instead of data/analytics.sqlite and data/raw.json."""
+    """(TURSO_DATABASE_URL, TURSO_AUTH_TOKEN) when both are set and we're in the cloud (`in_cloud`);
+    then the agent uses Turso for both stores (agent/turso.py) instead of data/analytics.sqlite and
+    data/raw.json. Locally the keys in .env are ignored, so local runs always use the files."""
+    if not in_cloud():
+        return None
     # strip(): a secret pasted into GitHub or Streamlit often ends in a newline, which no HTTP header accepts
     url = os.environ.get("TURSO_DATABASE_URL", "").strip()
     token = os.environ.get("TURSO_AUTH_TOKEN", "").strip()
