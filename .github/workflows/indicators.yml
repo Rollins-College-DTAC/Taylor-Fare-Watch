@@ -1,0 +1,45 @@
+# Refresh the Fares page indicators in Turso: exchange rate, news (and its tone), holidays,
+# Mexico travel advisory, storms and jet fuel. No SerpApi search credits are used.
+# Runs once a day, or start it from the Actions tab: indicators -> Run workflow.
+name: indicators
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 11 * * *"   # 11:00 UTC every day
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indicators
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # GITHUB_ACTIONS=true makes agent/config.py send writes to Turso instead of a local file.
+      TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+      TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+      EIA_API_KEY: ${{ secrets.EIA_API_KEY }}             # jet fuel
+      TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}   # Jev rates headline tone
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }} # Claude fallback for tone
+      ANTHROPIC_WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Require Turso
+        run: |
+          if [ -z "$TURSO_DATABASE_URL" ] || [ -z "$TURSO_AUTH_TOKEN" ]; then
+            echo "TURSO_DATABASE_URL and TURSO_AUTH_TOKEN secrets are required"; exit 1
+          fi
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Collect indicators
+        run: uv run python scripts/collect_indicators.py
