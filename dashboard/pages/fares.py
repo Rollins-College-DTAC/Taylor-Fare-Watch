@@ -26,6 +26,9 @@ from dashboard.fares import (  # noqa: E402
 )
 from dashboard.news import md_escape  # noqa: E402
 from dashboard.outlook import LAG_DAYS, daily_tone, fare_outlook, tone_by_link, tone_vs_fares  # noqa: E402
+from dashboard.trip_score import (  # noqa: E402
+    BANDS, advisory_part, band, exchange_part, fare_part, fuel_part, storms_part, trip_score,
+)
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
@@ -66,6 +69,33 @@ def overlay(fares: list[dict], stories: list[dict], rates: list[dict]) -> alt.La
         return None
     # Two y axes need an explicit height, or Streamlit draws the layered chart 0 px tall.
     return alt.layer(*layers).resolve_scale(y="independent").properties(height=350)
+
+
+BAND_COLORS = ("#d9534f", "#f0ad4e", "#3cb371")  # Wait, Fair, Good time to book
+
+
+def meter(score: float) -> alt.LayerChart:
+    """A half-circle gauge: faint red/amber/green bands, a solid arc up to the score, the number."""
+    import math
+    w, h, cx, cy, r_in, r_out = 250, 150, 125, 130, 72, 110
+
+    def angle(v: float) -> float:  # 0 -> left end (3π/2), 100 -> right end (5π/2); Vega-Lite rejects negatives
+        return 1.5 * math.pi + math.pi * min(max(v, 0), 100) / 100
+
+    def arc(lo: float, hi: float, color: str, opacity: float) -> alt.Chart:
+        return alt.Chart(pd.DataFrame({"v": [0]})).mark_arc(
+            theta=angle(lo), theta2=angle(hi), innerRadius=r_in, outerRadius=r_out, color=color, opacity=opacity,
+            x=cx, y=cy)
+
+    color = BAND_COLORS[[label for _, _, label in BANDS].index(band(score))]
+    layers = [arc(lo, min(hi, 100), c, 0.2) for (lo, hi, _), c in zip(BANDS, BAND_COLORS)]
+    layers.append(arc(0, score, color, 1))
+    text = alt.Chart(pd.DataFrame({"v": [0]}))
+    layers += [text.mark_text(text=f"{score:.0f}", fontSize=42, fontWeight="bold", x=cx, y=cy - 22),
+               text.mark_text(text=band(score), fontSize=13, x=cx, y=cy + 8),
+               text.mark_text(text="0", fontSize=11, x=cx - (r_in + r_out) / 2, y=cy + 12),
+               text.mark_text(text="100", fontSize=11, x=cx + (r_in + r_out) / 2, y=cy + 12)]
+    return alt.layer(*layers).properties(width=w, height=h).configure_view(stroke=None)
 
 
 def money(usd) -> str:
@@ -111,6 +141,33 @@ if fuel:
               delta_color="inverse", help=f"EIA spot price on {fuel[-1]['date']}")
 else:
     c5.caption("Jet fuel: add `EIA_API_KEY` to `.env` (free at eia.gov/opendata).")
+
+# --- Trip score meter ---
+best_insight = insights.get(best["depart_date"] or "") if best else None
+parts = [
+    fare_part(best["fare_amount_usd"] if best else None,
+              best_insight["typical_low_usd"] if best_insight else None,
+              best_insight["typical_high_usd"] if best_insight else None),
+    advisory_part(advisory["level"] if advisory else None),
+    storms_part(storms["active_storms"] if storms else None, in_hurricane_season(today)),
+    exchange_part(rates[0]["mxn_per_usd"] if rates else None, rates[-1]["mxn_per_usd"] if rates else None),
+    fuel_part(fuel[0]["usd_per_gallon"] if fuel else None, fuel[-1]["usd_per_gallon"] if fuel else None),
+]
+score = trip_score(parts)
+if score is not None:
+    st.subheader("Trip score")
+    g1, g2 = st.columns([1, 1])
+    g1.altair_chart(meter(score), use_container_width=False)
+    g2.dataframe(
+        pd.DataFrame([{"Part": p.name, "Points": p.points, "Out of": p.weight, "Why": p.detail} for p in parts]),
+        column_config={"Points": st.column_config.NumberColumn(format="%.1f"),
+                       "Out of": st.column_config.NumberColumn(format="%.0f")},
+        hide_index=True,
+    )
+    missing = [p.name.lower() for p in parts if p.points is None]
+    g2.caption("0–100, higher = better time to book. Under 40: wait. 40–69: fair. 70+: good time to book. "
+               + (f"No data for {', '.join(missing)}, so the score is rescaled over the other parts. " if missing else "")
+               + "A formula, not a model: see `dashboard/trip_score.py`.")
 
 if best is None:
     st.info("No fares yet. Run the fetch (`python -m generator.serpapi_fetch`, then `python -m agent.main`).")
