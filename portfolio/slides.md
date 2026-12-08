@@ -146,12 +146,19 @@ difference. Here it's half a percent, so the difference is real." If asked about
 
 ## What I learned
 
-- A statistic flags a problem; a person explains it
-- Testing against known answers fixed my prompts: 82% → 97%
+- A number can flag a problem, but a person explains it
+- Test AI against an answer key: one clearer instruction took it from 82% to 97%
 
 rollins-college-dtac.github.io/Taylor-Fare-Watch · github.com/Rollins-College-DTAC/Taylor-Fare-Watch
 
 Note:
-20 seconds: Two lessons. A number can flag something, but only a person knows why. And
-scoring against known answers is how I found and fixed my prompts. Thank you, I'm happy to
-take questions.
+20 seconds: Two things I learned. First, a number can tell you something looks wrong, but it
+takes a person to know why. My false alarm proved that.
+
+Second, test your AI against an answer key. Mine scored 82% at first. The answer key showed it
+kept writing flight numbers with a space in them. One clearer instruction brought it to 97%.
+
+Thank you, I'm happy to take questions.
+
+(If asked what a prompt is: "It's the written instructions you give the AI. Being more
+specific made it more accurate.")
