@@ -78,3 +78,15 @@ def test_cheapest_over_time_lists_published_imports_oldest_first(conn):
                      "VALUES (?, ?, ?, ?, ?, 0)", (run_id, f"{run_id}.json", landed, cheapest, published))
     assert [r["cheapest_nonstop_usd"] for r in cheapest_over_time(conn)] == [250.0, 220.0]
 
+
+
+def test_real_serpapi_fetch_beats_newer_simulated_import(conn):
+    conn.execute("INSERT INTO imports (run_id, file_name, landed_at, published, held) "
+                 "VALUES ('real', 'farewatch_20261202-1822_serpapi.json', '2026-12-02T23:00:00+00:00', 1, 0)")
+    conn.execute("INSERT INTO imports (run_id, file_name, landed_at, published, held) "
+                 "VALUES ('sim', 'farewatch_20261208-0200.csv', '2026-12-08T02:00:00+00:00', 1, 0)")
+    seed_quote(conn, "real", 0, "2026-12-08", 181.0, flight="F944")
+    seed_quote(conn, "sim", 0, "2027-04-17", 99.0, flight="PW593")
+
+    assert best_fare(conn)["flight_number"] == "F944"
+    assert [d["day"] for d in daily_fares(conn)] == ["2026-12-08"]

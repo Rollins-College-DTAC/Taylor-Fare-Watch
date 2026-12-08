@@ -9,7 +9,14 @@ from __future__ import annotations
 import sqlite3
 from datetime import datetime
 
-LATEST = "run_id = (SELECT run_id FROM imports WHERE published = 1 ORDER BY landed_at DESC, rowid DESC LIMIT 1)"
+# The newest published real fetch (SerpApi files are named *_serpapi*.json). Simulated demo imports
+# are published every minute while the Demo runner is on; preferring the real fetch keeps them from
+# replacing real fares (and Google's typical range, which simulated dates never have). Falls back
+# to the newest published import of any kind when no real fetch exists yet.
+_NEWEST = "SELECT run_id FROM imports WHERE published = 1 {extra} ORDER BY landed_at DESC, rowid DESC LIMIT 1"
+_REAL = _NEWEST.format(extra="AND instr(file_name, '_serpapi') > 0")
+_ANY = _NEWEST.format(extra="")
+LATEST = f"run_id = COALESCE(({_REAL}), ({_ANY}))"
 
 
 def daily_fares(conn: sqlite3.Connection) -> list[dict]:
