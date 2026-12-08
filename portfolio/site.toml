@@ -1,0 +1,28 @@
+# Facts shown on the web page, its PDF and the slides. The words live in page.md and slides.md.
+# After editing, run: uv run --with markdown python portfolio/build.py
+
+title = "Fare Watch"
+tagline = "Watches simulated Chicago-to-Cancún fares every minute, finds the cheapest nonstop, and holds any unusual price until a person looks at it."
+author = "Taylor Boydston"
+role = "Capstone project · Data Analytics with AI"
+program = "Rollins College DTAC · Fall 2026"
+accent = "#1f6f8b"        # any color you like, as #rrggbb
+talk_minutes = 5          # the Dec 8 talk; the build warns when the deck is too long for it
+
+# The agent's steps, in order. [[pipeline]] in page.md or slides.md draws them as a row of boxes.
+pipeline = [
+  "A fare file arrives",
+  "Skip repeats by hash",
+  "Mask personal data",
+  "Experts classify and extract",
+  "Validate and load to SQL",
+  "Z-score decides",
+  "A person releases holds",
+  "Dashboard",
+]
+
+[links]
+app = "https://fare-watch.streamlit.app/"
+repo = "https://github.com/Rollins-College-DTAC/Taylor-Fare-Watch"
+video = ""      # optional: the 30-second overview
+linkedin = ""   # optional

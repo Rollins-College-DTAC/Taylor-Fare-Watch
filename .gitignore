@@ -25,3 +25,4 @@ state/
 
 # Claude Code runtime files
 .claude/scheduled_tasks.lock
+_site/
