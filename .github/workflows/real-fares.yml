@@ -1,0 +1,56 @@
+# Fetch real Chicago -> Cancun nonstop fares from Google Flights (via SerpApi), then run one agent
+# pass that cleans and publishes them to Turso, where the Streamlit Cloud Fares page reads them.
+# Manual only: each run costs one SerpApi search per departure day.
+# Start it from the Actions tab: real-fares -> Run workflow.
+name: real-fares
+
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Departure days from today, one SerpApi search each (1-30)"
+        required: true
+        default: "30"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: real-fares
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # GITHUB_ACTIONS=true makes agent/config.py write to Turso instead of a local file.
+      TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+      TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+      SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
+      EIA_API_KEY: ${{ secrets.EIA_API_KEY }}             # the fetch also refreshes indicators
+      TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}   # Jev rates headline tone
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ANTHROPIC_WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
+      DAYS: ${{ inputs.days || '30' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check inputs and secrets
+        run: |
+          case "$DAYS" in ''|*[!0-9]*) echo "days must be a whole number"; exit 1;; esac
+          if [ "$DAYS" -lt 1 ] || [ "$DAYS" -gt 30 ]; then echo "days must be 1-30"; exit 1; fi
+          for v in TURSO_DATABASE_URL TURSO_AUTH_TOKEN SERPAPI_API_KEY; do
+            if [ -z "${!v}" ]; then echo "$v secret is required"; exit 1; fi
+          done
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Fetch real fares into inbox/
+        run: uv run python -m generator.serpapi_fetch --days "$DAYS"
+
+      - name: Clean and publish to Turso (one agent pass)
+        run: uv run python -m agent.main --once
