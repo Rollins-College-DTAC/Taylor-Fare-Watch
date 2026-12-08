@@ -75,6 +75,19 @@ CREATE TABLE IF NOT EXISTS quotes (
   category TEXT, urgency TEXT, injection INTEGER,
   extract_outcome TEXT, loaded_at TEXT
 );
+-- Simulated auto-booking (agent/booking.py). Test card numbers only; only brand + last 4 stored.
+CREATE TABLE IF NOT EXISTS booking_watches (
+  watch_id TEXT PRIMARY KEY, max_fare_usd REAL, min_z_below REAL,
+  card_brand TEXT, card_last4 TEXT, created_by TEXT, created_at TEXT,
+  status TEXT, closed_at TEXT
+);
+CREATE TABLE IF NOT EXISTS bookings (
+  booking_id TEXT PRIMARY KEY, watch_id TEXT, run_id TEXT, file_name TEXT, quote_id TEXT,
+  carrier_code TEXT, flight_number TEXT, origin TEXT, destination TEXT,
+  depart_date TEXT, return_date TEXT, fare_usd REAL, z REAL, reason TEXT,
+  card_brand TEXT, card_last4 TEXT, confirmation_code TEXT, status TEXT,
+  created_at TEXT, decided_by TEXT, decided_at TEXT
+);
 CREATE VIEW IF NOT EXISTS gold_imports AS
   SELECT * FROM imports WHERE published = 1;
 CREATE VIEW IF NOT EXISTS gold_quotes AS

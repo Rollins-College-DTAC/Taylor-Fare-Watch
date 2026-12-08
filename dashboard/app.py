@@ -29,6 +29,7 @@ PAGES_DIR = Path(__file__).resolve().parent / "pages"
 pages = {
     "Traveler": [
         st.Page(str(PAGES_DIR / "fares.py"), title="Fares", icon="✈️", default=True),
+        st.Page(str(PAGES_DIR / "auto_book.py"), title="Auto-book (simulated)", icon="🧳"),
     ],
     "Pipeline & AI": [
         st.Page(str(PAGES_DIR / "live_run.py"), title="Live run", icon="⚡"),

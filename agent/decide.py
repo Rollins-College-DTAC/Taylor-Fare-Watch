@@ -14,6 +14,7 @@ import json
 
 from anthropic import Anthropic
 
+from agent import booking
 from agent.config import Settings
 from agent.db import RunContext, now_utc, write_log
 from agent.experts import claude_expert
@@ -71,6 +72,7 @@ def decide_and_act(
     """Runs after Load. Returns {"fired": bool} for the caller's log message."""
     fired = False
     result: StatResult | None = None
+    history: list[float] = []
 
     with step(ctx, "decide") as s:
         if cheapest_nonstop_usd is None:
@@ -105,5 +107,10 @@ def decide_and_act(
                 "act", "UPDATE imports SET published = 1, decided_at = ? WHERE run_id = ?", (now_utc(), ctx.run_id)
             )
             s.message = "published to the gold views"
+            # Simulated auto-book: only a published import can become a (pending) booking.
+            z = result.result if result is not None and len(history) >= MIN_HISTORY else None
+            deal = booking.check_deal(ctx, z)
+            if deal:
+                s.message += f"; {deal}"
 
     return {"fired": fired}
