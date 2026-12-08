@@ -59,10 +59,22 @@ fare-watch.streamlit.app
 ![The Live run page with two imports held](images/live-run-held.png)
 
 Note:
-65 seconds: Here's the live run. A new file just arrived, and each box is a step with its row
-counts. Up top are two held imports. I open "Why it was held" to see the formula and the SQL.
-I type my name and click Release. The import is published, and the log records who decided.
-If the Wi-Fi fails, this screenshot shows the same two holds.
+60 seconds: This is the live dashboard. Every minute a new file comes in, and each box is one
+step, showing how many quotes went in and how many came out.
+
+Up top, imports are on hold, waiting for me. If I open "Why it was held," I can see the exact
+formula with the real numbers plugged in, and the database query behind it. Nothing is hidden.
+
+I've checked it, so I type my name and click Release. Now the import is published, and the log
+records that I made that call. That's the whole idea: the agent does the work, and a person
+signs off.
+
+(Say what you see: the live holds may differ from the screenshot. Release needs the reviewer
+passcode; if you'd rather not type it, open "Why it was held" and say "here's where I'd type my
+name and release it.")
+
+(If the Wi-Fi fails, use the screenshot: "Here's what it looks like: two imports waiting for me
+to review.")
 
 ---
 
