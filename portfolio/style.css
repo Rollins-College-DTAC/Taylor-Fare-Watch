@@ -1,11 +1,21 @@
-/* The web page and its PDF. Change --accent in site.toml; everything else follows it. */
+/* The web page and its PDF. Earth tones with a few travel touches: a sunset hero with a
+   flight path, the pipeline as stops on a route, boarding-pass metrics and a postcard screenshot.
+   --accent comes from site.toml (terracotta); the other colors are set here. */
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap");
+
 :root {
-  --accent: #1f5f8b;
-  --ink: #1b1f24;
-  --muted: #5a6470;
-  --line: #dfe3e8;
-  --paper: #ffffff;
-  --tint: #f5f7f9;
+  --accent: #b5552b;      /* terracotta, overridden by site.toml */
+  --ink: #2e2620;         /* dark coffee */
+  --muted: #6f6257;       /* driftwood */
+  --line: #e3d5c2;        /* dune */
+  --paper: #fbf7f0;       /* sand */
+  --tint: #f3e9da;        /* warm linen */
+  --band: #f1e0c8;        /* hero band */
+  --olive: #6b7a3a;
+  --sage: #8f9c72;
+  --clay: #d98b5f;
+  --sun: rgba(232, 150, 80, .45);
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
 }
 
 * { box-sizing: border-box; }
@@ -14,75 +24,174 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  overflow-x: hidden;
 }
 
 .hero, main, footer { max-width: 860px; margin: 0 auto; padding: 0 20px; }
 
-.hero { padding-top: 56px; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
-.eyebrow { margin: 0; color: var(--accent); font-size: 14px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-h1 { margin: 8px 0 12px; font-size: clamp(30px, 5vw, 44px); line-height: 1.15; }
-.tagline { margin: 0; font-size: 20px; color: var(--muted); }
+/* Hero: a full-width sunset band (box-shadow + clip-path bleed it past the 860px column),
+   a low sun, and a dashed flight path ending in a plane. */
+.hero {
+  position: relative;
+  padding-top: 64px; padding-bottom: 40px;
+  background:
+    radial-gradient(circle at 88% 30%, var(--sun) 0, rgba(232,150,80,.18) 70px, transparent 150px),
+    var(--band);
+  box-shadow: 0 0 0 100vmax var(--band);
+  clip-path: inset(0 -100vmax);
+  border-bottom: 0;
+}
+.hero::after {
+  /* the flight path: Chicago bottom-left, Cancún top-right */
+  content: ""; position: absolute; right: 8px; top: 18px; width: 300px; height: 130px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 130'%3E%3Cpath d='M8 118 C 90 20, 200 10, 268 40' fill='none' stroke='%23b5552b' stroke-width='2' stroke-dasharray='6 7' stroke-linecap='round' opacity='.75'/%3E%3Ccircle cx='8' cy='118' r='5' fill='%236b7a3a'/%3E%3Cg transform='translate(258 22) rotate(112 12 12)'%3E%3Cpath d='M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z' fill='%23b5552b'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain;
+  pointer-events: none;
+}
+.hero > * { position: relative; z-index: 1; }
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0;
+  color: var(--olive); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+}
+.eyebrow::after {
+  /* a route tag, like a luggage label */
+  content: "ORD · MDW → CUN"; padding: 2px 8px; border: 1px dashed var(--olive); border-radius: 999px;
+  font-size: 11px; letter-spacing: .1em; color: var(--olive); background: rgba(255,255,255,.4);
+}
+h1 {
+  margin: 10px 0 12px; font-family: var(--display); font-weight: 700;
+  font-size: clamp(36px, 6vw, 56px); line-height: 1.05; letter-spacing: -.01em; color: var(--ink);
+}
+.tagline { margin: 0; max-width: 34em; font-size: 20px; color: var(--muted); }
 .byline { margin: 16px 0 0; font-size: 15px; color: var(--muted); }
 
-.links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 .links a {
-  padding: 8px 14px; border: 1px solid var(--accent); border-radius: 6px;
-  color: var(--accent); font-size: 15px; font-weight: 600; text-decoration: none;
+  padding: 9px 16px; border: 1.5px solid var(--accent); border-radius: 999px;
+  color: var(--accent); background: rgba(255,255,255,.5);
+  font-size: 15px; font-weight: 600; text-decoration: none; transition: transform .15s, background .15s;
 }
 .links a:first-child { background: var(--accent); color: #fff; }
-.links a:hover { filter: brightness(1.1); }
+.links a:first-child::before { content: "✈ "; }
+.links a:hover { transform: translateY(-1px); background: #fff; }
+.links a:first-child:hover { background: var(--accent); filter: brightness(1.08); }
 
-main { padding-top: 8px; padding-bottom: 40px; }
-main h2 { margin: 44px 0 10px; font-size: 25px; }
+/* Body copy */
+main { padding-top: 12px; padding-bottom: 48px; }
+main h2 {
+  display: flex; align-items: center; gap: 12px;
+  margin: 52px 0 12px; font-family: var(--display); font-weight: 600; font-size: 28px; line-height: 1.2;
+}
+main h2::after {
+  /* a dashed contrail after each heading */
+  content: ""; flex: 1; height: 0; border-top: 2px dashed var(--line);
+}
 main h3 { margin: 28px 0 6px; font-size: 19px; }
-main a { color: var(--accent); }
-main img { display: block; max-width: 100%; height: auto; margin: 16px 0; border: 1px solid var(--line); border-radius: 6px; }
+main a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+main ul { padding-left: 1.2em; }
+main li::marker { color: var(--clay); }
 
-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 15px; }
-th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+/* Screenshots as postcards */
+main img {
+  display: block; max-width: 100%; height: auto; margin: 22px auto;
+  padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(60,40,20,.08), 0 10px 24px -8px rgba(60,40,20,.25);
+  transform: rotate(-.6deg);
+}
+
+/* At a glance: a luggage-tag table */
+table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 18px 0; font-size: 15px;
+  border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+th, td { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+tr:last-child > td { border-bottom: 0; }
 th { background: var(--tint); }
 thead tr:not(:has(th:not(:empty))) { display: none; }  /* a `| | |` header row is only there for Markdown */
-tr:has(> td:nth-child(2):last-child) > td:first-child { width: 1%; white-space: nowrap; }  /* label column */
+tr:has(> td:nth-child(2):last-child) > td:first-child {   /* label column */
+  width: 1%; white-space: nowrap; background: var(--tint); color: var(--olive);
+}
 
-blockquote { margin: 16px 0; padding: 4px 16px; border-left: 4px solid var(--accent); color: var(--muted); }
+blockquote { margin: 16px 0; padding: 4px 16px; border-left: 4px solid var(--clay); color: var(--muted); }
 code { padding: 1px 5px; border-radius: 4px; background: var(--tint); font-size: .92em; }
 pre { overflow-x: auto; padding: 12px; border-radius: 6px; background: var(--tint); }
 pre code { padding: 0; }
+.katex-display { padding: 14px 0; margin: 18px 0; background: var(--tint); border-radius: 10px; }
 
-/* [[pipeline]]: the steps of the agent as a row of boxes that wraps on a phone. */
-.pipeline { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; padding: 0; list-style: none; counter-reset: step; }
+/* [[pipeline]]: the agent's steps as stops on a route, joined by a dashed line. */
+.pipeline {
+  position: relative; display: flex; flex-wrap: wrap; gap: 14px 10px;
+  margin: 22px 0; padding: 0; list-style: none; counter-reset: step;
+}
 .pipeline li {
-  position: relative; padding: 8px 12px 8px 34px; border: 1px solid var(--line); border-radius: 6px;
-  background: var(--tint); font-size: 14px; counter-increment: step;
+  position: relative; padding: 8px 14px 8px 40px;
+  border: 1px solid var(--line); border-radius: 999px; background: #fff;
+  font-size: 14px; counter-increment: step;
 }
 .pipeline li::before {
-  content: counter(step); position: absolute; left: 10px; top: 8px;
-  color: var(--accent); font-weight: 700;
+  content: counter(step); position: absolute; left: 6px; top: 50%; transform: translateY(-50%);
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--olive); color: #fff; font-size: 12px; font-weight: 700;
 }
+.pipeline li:last-child::before { background: var(--accent); }
 
-.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 18px 0; }
-.metrics div { padding: 14px; border: 1px solid var(--line); border-radius: 6px; }
-.metrics strong { display: block; color: var(--accent); font-size: 26px; line-height: 1.2; }
+/* Metrics as boarding passes: a perforated stub on the left and notches top and bottom. */
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 22px 0; }
+.metrics div {
+  position: relative; padding: 16px 16px 16px 30px;
+  background:
+    radial-gradient(circle at 14px 0, var(--paper) 7px, transparent 7.5px),
+    radial-gradient(circle at 14px 100%, var(--paper) 7px, transparent 7.5px),
+    #fff;
+  border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 6px 16px -10px rgba(60,40,20,.35);
+}
+.metrics div::before {
+  content: ""; position: absolute; left: 14px; top: 10px; bottom: 10px; border-left: 2px dotted var(--line);
+}
+.metrics strong { display: block; font-family: var(--display); color: var(--accent); font-size: 32px; line-height: 1.1; }
 .metrics span { color: var(--muted); font-size: 14px; }
 
-footer { padding-top: 20px; padding-bottom: 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
-footer p { margin: 4px 0; }
+/* Footer with a postmark */
+footer {
+  position: relative; padding-top: 24px; padding-bottom: 56px;
+  border-top: 2px dashed var(--line); color: var(--muted); font-size: 14px;
+}
+footer p { margin: 4px 0; max-width: 34em; }
+footer::after {
+  content: "CHI ✈ CUN"; position: absolute; right: 20px; top: 22px;
+  padding: 10px 12px; border: 2px solid var(--sage); border-radius: 50%;
+  color: var(--sage); font-size: 11px; font-weight: 700; letter-spacing: .12em;
+  transform: rotate(-12deg); opacity: .8;
+}
+
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .hero { padding-top: 40px; }
+  .hero::after { display: none; }
+  .eyebrow { flex-wrap: wrap; }
+  main h2 { font-size: 24px; }
+  footer::after { display: none; }
+}
 
 @media print {
-  @page { size: letter; margin: 0.6in; }
-  body { font-size: 11pt; }
-  .hero { padding-top: 0; }
+  @page { size: letter; margin: 0.5in; }
+  body { font-size: 10pt; line-height: 1.4; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hero { padding-top: 14px; padding-bottom: 14px; box-shadow: none; clip-path: none; border-radius: 10px; padding-left: 18px; padding-right: 18px; }
+  .hero::after { width: 200px; height: 86px; top: 6px; }
+  h1 { font-size: 30pt; }
+  .tagline { font-size: 13pt; }
+  .links { margin-top: 10px; }
   .links a { padding: 0; border: 0; background: none !important; color: var(--accent) !important; }
+  .links a::before { content: none !important; }
   .links a::after { content: " " attr(href); color: var(--muted); font-weight: 400; }
   .links a[href$=".html"], .links a[href$=".pdf"] { display: none; }
-  main h2 { break-after: avoid; }
-  img, table, .pipeline, .metrics { break-inside: avoid; }
-  img { max-height: 3in; width: auto; margin: 8px auto; display: block; }
-  @page { margin: 0.5in; }
-  body { font-size: 10pt; line-height: 1.4; }
-  main h2 { margin: 14px 0 4px; font-size: 14pt; }
+  main h2 { margin: 14px 0 4px; font-size: 15pt; break-after: avoid; }
   main p, main ul { margin: 4px 0; }
+  img, table, .pipeline, .metrics { break-inside: avoid; }
+  main img { max-height: 3in; width: auto; margin: 8px auto; transform: none; box-shadow: none; }
   table { margin: 6px 0; font-size: 9.5pt; }
-  .tagline { font-size: 13pt; }
+  .metrics { margin: 10px 0; }
+  .metrics div { box-shadow: none; padding-top: 10px; padding-bottom: 10px; }
+  .metrics strong { font-size: 20pt; }
+  footer::after { display: none; }
 }

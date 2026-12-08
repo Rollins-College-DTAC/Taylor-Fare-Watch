@@ -6,7 +6,7 @@ tagline = "Watches simulated Chicago-to-Cancún fares every minute, finds the ch
 author = "Taylor Boydston"
 role = "Capstone project · Data Analytics with AI"
 program = "Rollins College DTAC · Fall 2026"
-accent = "#1f6f8b"        # any color you like, as #rrggbb
+accent = "#b5552b"        # terracotta; any color you like, as #rrggbb
 talk_minutes = 5          # the Dec 8 talk; the build warns when the deck is too long for it
 
 # The agent's steps, in order. [[pipeline]] in page.md or slides.md draws them as a row of boxes.
