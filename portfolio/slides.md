@@ -129,9 +129,18 @@ trigger held, because that one might be a mistake.
 </div>
 
 Note:
-35 seconds: Three numbers. On a 50-record test with known answers, the experts got 99.8% of
-fields right. In a 30-minute demo, 30 files came in and 2 were held. And weekend departures
-cost more than midweek, $322 against $289, which a Welch t-test says is not chance.
+35 seconds: Three results. First, I tested the AI against 50 records where I knew the right
+answers. It got 99.8% of the details right: 649 out of 650.
+
+Second, in a 30-minute run, 30 files came in. The agent handled 28 on its own and held 2 for me
+to check.
+
+And third, a travel tip from my simulated data: weekend flights averaged $322, midweek $289. A
+statistical test says that gap isn't chance. So if you can, fly midweek.
+
+(If asked what p means: "It's the chance of seeing a gap this big if there were really no
+difference. Here it's half a percent, so the difference is real." If asked about real flights:
+"In my simulated data, yes. I'd need real fares to say for sure.")
 
 ---
 
