@@ -2,7 +2,7 @@
 # After editing, run: uv run --with markdown python portfolio/build.py
 
 title = "Fare Watch"
-tagline = "Watches simulated Chicago-to-Cancún fares every minute, finds the cheapest nonstop, and holds any unusual price until a person looks at it."
+tagline = "Watches and monitors flight fares every minute, finds the cheapest nonstop, and holds any unusual price until a person looks at it."
 author = "Taylor Boydston"
 role = "Capstone project · Data Analytics with AI"
 program = "Rollins College DTAC · Fall 2026"
