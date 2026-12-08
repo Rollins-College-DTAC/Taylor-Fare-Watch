@@ -1,5 +1,5 @@
 <!--
-  The Dec 8 deck: about 7 slides for 5 minutes. Slides are separated by a line with only ---.
+  The Dec 8 deck: 8 slides for 5 minutes. Slides are separated by a line with only ---.
   Everything after "Note:" is a speaker note: press S during the talk to see notes and a timer.
 -->
 
@@ -51,12 +51,14 @@ fare-watch.streamlit.app
 ![The Live run page with two imports held](images/live-run-held.png)
 
 Note:
-75 seconds: Here's the live run. A new file just arrived, and each box is a step with its row
+65 seconds: Here's the live run. A new file just arrived, and each box is a step with its row
 counts. Up top are two held imports. I open "Why it was held" to see the formula and the SQL.
 I type my name and click Release. The import is published, and the log records who decided.
 If the Wi-Fi fails, this screenshot shows the same two holds.
 
 ---
+
+<p class="stamp">Held</p>
 
 ## The statistic decides
 
@@ -72,6 +74,26 @@ so, and that's why a person always decides.
 
 ---
 
+<p class="stamp">Simulated</p>
+
+## Auto-book
+
+<ol class="pipeline">
+  <li>Set a watch: a top price or a z-score, plus a test card</li>
+  <li>A published fare meets it: a pending booking</li>
+  <li>A person confirms or declines</li>
+</ol>
+
+Test cards only. Nothing is really booked, and a held fare is never booked.
+
+Note:
+25 seconds: I added one traveler feature. On the Auto-book page I set a rule, like any fare under
+$200, and a test card. When a published import meets it, the agent places a pending booking with
+a made-up code, and I confirm it. It only takes test card numbers, and it never books a fare the
+trigger held, because that one might be a mistake.
+
+---
+
 ## Results
 
 <div class="metrics">
@@ -81,7 +103,7 @@ so, and that's why a person always decides.
 </div>
 
 Note:
-40 seconds: Three numbers. On a 50-record test with known answers, the experts got 99.8% of
+35 seconds: Three numbers. On a 50-record test with known answers, the experts got 99.8% of
 fields right. In a 30-minute demo, 30 files came in and 2 were held. And weekend departures
 cost more than midweek, $322 against $289, which a Welch t-test says is not chance.
 

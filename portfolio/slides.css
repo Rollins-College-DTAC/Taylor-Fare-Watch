@@ -1,26 +1,98 @@
-/* The slide deck. Change --accent in site.toml; everything else follows it. */
-:root { --accent: #1f5f8b; }
+/* The slide deck, in the 30-second film's look: a lagoon-teal travel desk with a faint printed
+   route map, cream paper, gold highlights and a coral stamp. Colors are set here (the page's
+   terracotta --accent from site.toml is not used by the deck). */
+@import url("https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Inter:wght@400;600&family=DM+Mono:wght@500&display=swap");
 
-.reveal { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 34px; color: #1b1f24; }
-.reveal h1, .reveal h2, .reveal h3 { font-family: inherit; text-transform: none; color: #1b1f24; letter-spacing: 0; }
-.reveal h1 { font-size: 2.1em; }
-.reveal h2 { font-size: 1.45em; margin-bottom: .6em; }
+:root {
+  --ground: #0e5e63;   /* teal desk */
+  --gold: #f2c879;
+  --cream: #fdf6ea;
+  --coral: #e07a5f;
+  --ink: #0e5e63;      /* text on paper */
+  --soft: rgba(253, 246, 234, .72);
+  --desk:
+    radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0, 0, 0, .28) 100%),
+    repeating-linear-gradient(0deg, rgba(253, 246, 234, .05) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(90deg, rgba(253, 246, 234, .05) 0 1px, transparent 1px 64px),
+    #0e5e63;
+}
+
+/* Live deck: the desk fills the window. Printed PDF (no reveal.js): each page is a desk. */
+.reveal-viewport { background: var(--desk); }
+body:not(.reveal-viewport) { background: var(--ground); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body:not(.reveal-viewport) .reveal .slides > section { background: var(--desk); position: relative; }
+
+.reveal { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; font-size: 32px; color: var(--cream); }
 .reveal .slides section { text-align: left; }
-.reveal a { color: var(--accent); }
-.reveal strong { color: var(--accent); }
+.reveal h1, .reveal h2, .reveal h3 {
+  font-family: "Archivo Narrow", "Arial Narrow", sans-serif; font-weight: 700; text-transform: none;
+  letter-spacing: -.005em; color: var(--cream); text-shadow: none;
+}
+.reveal h1 { font-size: 3.4em; line-height: 1; margin-bottom: .3em; }
+.reveal h1::before {
+  /* the route tag, like a luggage label */
+  content: "ORD · MDW → CUN"; display: block; width: max-content; margin-bottom: .9em; padding: .25em .7em;
+  border: 2px dashed var(--gold); border-radius: 999px;
+  font: 500 .16em/1.2 "DM Mono", ui-monospace, monospace; letter-spacing: .12em; color: var(--gold);
+}
+.reveal h2 { font-size: 1.7em; margin-bottom: .55em; color: var(--gold); }
+.reveal p { color: var(--cream); }
+.reveal a { color: var(--gold); }
+.reveal strong { color: var(--gold); }
 .reveal ul, .reveal ol { display: block; margin-left: 1em; }
-.reveal li { margin: .25em 0; }
-.reveal img { max-height: 470px; border: 1px solid #dfe3e8; border-radius: 6px; }
-.reveal blockquote { width: 100%; margin: .5em 0; padding: .3em .8em; border-left: 6px solid var(--accent); box-shadow: none; font-style: normal; }
-.reveal .progress { color: var(--accent); }
+.reveal li { margin: .3em 0; }
+.reveal li::marker { color: var(--coral); }
+.reveal code { font-family: "DM Mono", monospace; color: var(--gold); }
 
-.reveal .pipeline { display: flex; flex-wrap: wrap; gap: 12px; margin: .6em 0; padding: 0; list-style: none; counter-reset: step; }
-.reveal .pipeline li { margin: 0; padding: .3em .6em; border: 2px solid var(--accent); border-radius: 8px; font-size: .62em; counter-increment: step; }
-.reveal .pipeline li::before { content: counter(step) ". "; color: var(--accent); font-weight: 700; }
+/* Screenshots as postcards on the desk */
+.reveal img {
+  max-height: 440px; padding: 10px; background: var(--cream); border: 0; border-radius: 4px;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .5); transform: rotate(-.8deg);
+}
 
-.reveal .metrics { display: flex; gap: 24px; margin-top: .8em; }
-.reveal .metrics div { flex: 1; padding: .5em; border: 2px solid #dfe3e8; border-radius: 10px; }
-.reveal .metrics strong { display: block; font-size: 1.6em; line-height: 1.1; }
-.reveal .metrics span { font-size: .6em; color: #5a6470; }
+/* The formula on a paper slip */
+.reveal .katex-display {
+  margin: .4em 0; padding: .6em .4em; background: var(--cream); color: var(--ink); border-radius: 6px;
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .5);
+}
 
-.deck-footer { position: fixed; bottom: 14px; left: 24px; color: #8a939d; font-size: 14px; }
+/* [[pipeline]] and step lists: paper gate pills with a teal number, as in the film */
+.reveal .pipeline { display: flex; flex-wrap: wrap; gap: 14px; margin: .5em 0 .8em; padding: 0; list-style: none; counter-reset: step; }
+.reveal .pipeline li {
+  display: flex; align-items: center; gap: .5em; margin: 0; padding: .35em .8em .35em .4em;
+  background: var(--cream); color: var(--ink); border-radius: 999px; font-size: .62em; font-weight: 600;
+  counter-increment: step; box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .6);
+}
+.reveal .pipeline li::before {
+  content: counter(step); display: grid; place-items: center; flex: none; width: 1.7em; height: 1.7em;
+  border-radius: 50%; background: var(--ground); color: var(--gold); font: 500 .9em/1 "DM Mono", monospace;
+}
+.reveal .pipeline li:last-child { background: var(--gold); }
+
+/* Metrics as boarding passes: notches top and bottom, a perforated edge on the left */
+.reveal .metrics { display: flex; gap: 26px; margin-top: .8em; }
+.reveal .metrics div {
+  position: relative; flex: 1; padding: .55em .6em .55em 1.1em; color: var(--ink); border-radius: 10px;
+  background:
+    radial-gradient(circle at 18px 0, var(--ground) 9px, transparent 9.5px),
+    radial-gradient(circle at 18px 100%, var(--ground) 9px, transparent 9.5px),
+    var(--cream);
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .55);
+}
+.reveal .metrics div::before { content: ""; position: absolute; left: 18px; top: 14px; bottom: 14px; border-left: 2px dashed rgba(14, 94, 99, .3); }
+.reveal .metrics strong { display: block; color: var(--ink); font: 700 1.7em/1.05 "Archivo Narrow", sans-serif; }
+.reveal .metrics span { display: block; margin-top: .3em; font-size: .56em; line-height: 1.35; color: rgba(14, 94, 99, .85); }
+
+/* The coral stamp from the film: HELD, SIMULATED */
+.reveal .stamp {
+  position: absolute; top: 0; right: 0; margin: 0; padding: .1em .45em; border: 6px solid var(--coral); border-radius: 10px;
+  color: var(--coral); font: 700 1.5em/1.1 "Archivo Narrow", sans-serif; text-transform: uppercase; letter-spacing: .06em;
+  transform: rotate(-8deg);
+}
+body:not(.reveal-viewport) .reveal .stamp { top: .55in; right: .8in; }
+
+.reveal .progress { color: var(--gold); }
+.reveal .controls { color: var(--gold); }
+.reveal .slide-number { background: transparent; color: var(--soft); font-family: "DM Mono", monospace; }
+.deck-footer { position: fixed; bottom: 14px; left: 24px; color: var(--soft); font: 500 14px "DM Mono", monospace; letter-spacing: .04em; }
+.deck-footer::before { content: "✈ "; color: var(--gold); }
