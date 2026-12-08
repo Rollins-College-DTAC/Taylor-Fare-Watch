@@ -73,7 +73,7 @@ st.markdown(f"##### Last {n_runs} run(s)")
 st.dataframe(
     pd.DataFrame(table_rows),
     hide_index=True,
-    use_container_width=True,
+    width="stretch",
     column_config={
         "Step rows in": st.column_config.NumberColumn(format="%d", help="Cumulative rows entering all steps of the run."),
         "Step rows out": st.column_config.NumberColumn(format="%d", help="Cumulative rows exiting all steps of the run."),
@@ -110,7 +110,7 @@ if not durations.empty:
             .properties(height=280)
             .configure_view(stroke=None)
         )
-        st.altair_chart(dur_chart, use_container_width=True)
+        st.altair_chart(dur_chart, width="stretch")
         st.caption("Steps are stacked in pipeline execution order (Detect → Act). Timestamps have 1-second precision, so sub-second steps show 0 ms.")
 
 st.divider()
@@ -132,14 +132,14 @@ for step in STEPS:
     step_table.append({
         "Step": STEP_LABELS.get(step, step.capitalize()),
         "Status": row["status"],
-        "Rows in": row["rows_in"] if row["rows_in"] is not None else "—",
-        "Rows out": row["rows_out"] if row["rows_out"] is not None else "—",
+        "Rows in": row["rows_in"],  # None, not "—": a mixed int/str column breaks Arrow
+        "Rows out": row["rows_out"],
         "Rejected": row["rows_rejected"] or 0,
         "Duration": "—" if sec is None else (f"{sec} s" if sec else "<1 s"),
         "Message": row["message"] or "",
     })
 
-st.dataframe(pd.DataFrame(step_table), hide_index=True, use_container_width=True)
+st.dataframe(pd.DataFrame(step_table), hide_index=True, width="stretch")
 
 sql_rows = sql_log_for_run(conn, selected)
 with st.expander(f"SQL log for this run ({len(sql_rows)} statements)"):

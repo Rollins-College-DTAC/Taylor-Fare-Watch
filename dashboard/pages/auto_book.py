@@ -117,11 +117,11 @@ for b in pending:
             who = cols[0].text_input("Name", key=f"who-{b['booking_id']}", label_visibility="collapsed",
                                      placeholder="Your name (required)")
             if cols[1].button("Confirm", key=f"ok-{b['booking_id']}", type="primary", disabled=not who.strip(),
-                              use_container_width=True):
+                              width="stretch"):
                 _with_write(lambda c: resolve_booking(c, b["booking_id"], "confirmed", who),
                             f"Simulated booking {b['confirmation_code']} confirmed. No real ticket was bought.")
             if cols[2].button("Decline", key=f"no-{b['booking_id']}", disabled=not who.strip(),
-                              use_container_width=True):
+                              width="stretch"):
                 _with_write(lambda c: resolve_booking(c, b["booking_id"], "declined", who), "Booking declined.")
 
 if not bookings:
@@ -131,7 +131,7 @@ else:
     st.dataframe(
         df[["created_at", "status", "confirmation_code", "carrier_code", "flight_number", "origin", "destination",
             "depart_date", "fare_usd", "z", "decided_by", "file_name"]],
-        hide_index=True, use_container_width=True,
+        hide_index=True, width="stretch",
         column_config={"fare_usd": st.column_config.NumberColumn("Fare", format="$%.2f"),
                        "z": st.column_config.NumberColumn("z", format="%.2f")},
     )

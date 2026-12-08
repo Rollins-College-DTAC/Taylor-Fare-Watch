@@ -489,7 +489,7 @@ with tab_cal:
             help="Toggle off when expensive outlier cabins compress the chart scale.",
         )
 
-        st.altair_chart(departure_chart(days, include_max=include_max, best_day=best["depart_date"]), use_container_width=True)
+        st.altair_chart(departure_chart(days, include_max=include_max, best_day=best["depart_date"]), width="stretch")
 
         display_days = days.reset_index().copy()
         display_days["Departure"] = display_days["day"].map(fmt_date)
@@ -501,7 +501,7 @@ with tab_cal:
         st.dataframe(
             display_days[cols_order],
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
             column_config={
                 "Departure": st.column_config.TextColumn("Departure"),
                 "min_usd": st.column_config.NumberColumn("Minimum", format="$%.2f"),
@@ -524,7 +524,7 @@ with tab_hist:
 
     chart = overlay(fares_series, stories, rates)
     if chart is not None:
-        st.altair_chart(chart, use_container_width=True)
+        st.altair_chart(chart, width="stretch")
         st.caption(
             f"Blue (left axis): {fares_label}. Green (right axis): MXN per USD. "
             "Amber markers: numbered Chicago–Mexico flight headlines (hover to preview, click to open)."
@@ -559,7 +559,7 @@ with tab_hist:
                 .properties(height=200)
                 .configure_view(stroke=None)
             )
-            st.altair_chart(fuel_chart, use_container_width=True)
+            st.altair_chart(fuel_chart, width="stretch")
 
     st.markdown("##### Chicago–Mexico flight headlines")
     if not stories:
@@ -670,7 +670,7 @@ with tab_outlook:
             .properties(height=300)
             .configure_view(stroke=None)
         )
-        st.altair_chart(fc_chart, use_container_width=True)
+        st.altair_chart(fc_chart, width="stretch")
         st.caption(
             "Solid line: observed daily lowest fares. Dashed blue line: damped Holt-Winters weekly forecast with 95% prediction interval. "
             "Direction is called only when the entire 95% interval lies above or below today's fare."
@@ -704,7 +704,7 @@ with tab_outlook:
         )
         st.altair_chart(
             alt.layer(zero_rule, scatter, trend).properties(height=280).configure_view(stroke=None),
-            use_container_width=True,
+            width="stretch",
         )
         st.caption(
             f"Each point is one day with rated headlines compared against the same weekday {LAG_DAYS} days later "

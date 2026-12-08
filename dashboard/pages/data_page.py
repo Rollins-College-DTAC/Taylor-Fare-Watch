@@ -66,7 +66,7 @@ with q_left:
             .properties(height=230)
             .configure_view(stroke=None)
         )
-        st.altair_chart(chart, use_container_width=True)
+        st.altair_chart(chart, width="stretch")
     else:
         empty_state("No imports yet", "Ingestion volume per minute will appear once files are processed.")
 
@@ -79,7 +79,7 @@ with q_right:
     st.dataframe(
         pd.DataFrame(null_rows),
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
         height=230,
         column_config={
             "Completeness": st.column_config.ProgressColumn("Complete", min_value=0, max_value=100, format="%.1f%%"),
@@ -115,7 +115,7 @@ if df.empty:
     empty_state("No matching quotes", "Adjust the carrier, search term, or nonstop filter to see published quotes.", icon="🔍")
 else:
     csv_bytes = df.to_csv(index=False).encode("utf-8")
-    bar_r.download_button("Download CSV", data=csv_bytes, file_name="fare_watch_gold_quotes.csv", mime="text/csv", use_container_width=True)
+    bar_r.download_button("Download CSV", data=csv_bytes, file_name="fare_watch_gold_quotes.csv", mime="text/csv", width="stretch")
 
     view = df.copy()
     if "depart_date" in view.columns:
@@ -138,7 +138,7 @@ else:
     st.dataframe(
         view[cols_to_show],
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
         height=420,
         column_config={
             "depart_date": st.column_config.TextColumn("Departure"),

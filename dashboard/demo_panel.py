@@ -58,14 +58,14 @@ def _local_panel() -> None:
             mode = "rules only" if demo.kill_switch else "models on"
             st.info(f"Running until ~{demo.ends_at:%H:%M} ({mode}).")
             st.caption("Logs: `data/demo_*.log`")
-            if st.button("Stop demo", use_container_width=True):
+            if st.button("Stop demo", width="stretch"):
                 demo.stop()
                 st.rerun()
             return
         kill_switch = st.toggle("Free mode (rules only)", value=False, key="demo_kill_switch",
                                 help="Skip paid AI calls by enabling the rules-only kill switch.")
         st.caption(COST_NOTE)
-        if st.button(f"Start {DEMO_MINUTES}-min demo", type="primary", use_container_width=True):
+        if st.button(f"Start {DEMO_MINUTES}-min demo", type="primary", width="stretch"):
             demos["demo"] = start_local_demo(DEMO_MINUTES, kill_switch)
             st.rerun()
         st.caption("Avoid running `agent.main` in a separate terminal at the same time.")
@@ -87,14 +87,14 @@ def _cloud_panel(cloud: CloudConfig) -> None:
     with st.expander("Demo runner (running)" if is_running else "Demo runner", expanded=is_running):
         if running:
             st.info(f"Pipeline is {running['status'].replace('_', ' ')} (started {running['created_at']}).")
-            st.link_button("View run on GitHub", running["html_url"], use_container_width=True)
+            st.link_button("View run on GitHub", running["html_url"], width="stretch")
             return
 
         kill_switch = st.toggle("Free mode (rules only)", value=False, key="demo_kill_switch")
         passcode = st.text_input("Reviewer passcode", type="password", key="demo_passcode",
                                  placeholder="Required to start cloud run")
         st.caption(COST_NOTE)
-        if st.button(f"Start {DEMO_MINUTES}-min demo", type="primary", use_container_width=True):
+        if st.button(f"Start {DEMO_MINUTES}-min demo", type="primary", width="stretch"):
             if not passcode_ok(passcode, cloud.reviewer_passcode):
                 st.error("Wrong passcode; nothing was started.")
                 return

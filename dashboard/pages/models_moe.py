@@ -85,7 +85,7 @@ with c_left:
         .properties(height=300)
         .configure_view(stroke=None)
     )
-    st.altair_chart(swimlane, use_container_width=True)
+    st.altair_chart(swimlane, width="stretch")
 
 with c_right:
     st.markdown("##### Calls by task & expert")
@@ -111,7 +111,7 @@ with c_right:
         .properties(height=300)
         .configure_view(stroke=None)
     )
-    st.altair_chart(bar, use_container_width=True)
+    st.altair_chart(bar, width="stretch")
 
 # --- Per-expert summary table ---
 st.markdown("##### Per-expert performance")
@@ -129,7 +129,7 @@ summary_df = pd.DataFrame([
 st.dataframe(
     summary_df,
     hide_index=True,
-    use_container_width=True,
+    width="stretch",
     column_config={
         "Calls": st.column_config.NumberColumn(format="localized"),
         "Total tokens": st.column_config.NumberColumn(format="localized"),
@@ -143,7 +143,7 @@ with st.expander(f"Raw model_usage_log (most recent {len(df):,} calls)"):
     st.dataframe(
         raw_view,
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
         column_config={
             "estimated_cost_usd": st.column_config.NumberColumn("Cost (USD)", format="$%.5f"),
             "confidence": st.column_config.NumberColumn("Confidence", format="%.2f"),

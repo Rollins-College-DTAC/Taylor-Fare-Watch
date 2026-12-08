@@ -111,7 +111,7 @@ with tab_stats:
                 st.dataframe(
                     pd.DataFrame(summary_rows),
                     hide_index=True,
-                    use_container_width=True,
+                    width="stretch",
                     column_config={
                         "Mean fare": st.column_config.NumberColumn(format="$%.2f"),
                         "Std dev": st.column_config.NumberColumn(format="$%.2f"),
@@ -134,11 +134,11 @@ with tab_stats:
             charts = [p for p in charts if p]
             if len(charts) == 1:
                 c_img, _ = st.columns([1.15, 0.85])
-                c_img.image(str(charts[0]), use_container_width=True)
+                c_img.image(str(charts[0]), width="stretch")
             elif len(charts) > 1:
                 cols = st.columns(len(charts), gap="medium")
                 for col, chart_path in zip(cols, charts):
-                    col.image(str(chart_path), use_container_width=True)
+                    col.image(str(chart_path), width="stretch")
 
             with st.expander("Calculation inputs & SQL"):
                 for r in rows:
@@ -156,7 +156,7 @@ with tab_forecast:
     if forecast_path:
         with st.container(border=True):
             st.markdown("#### Holt-Winters Import Forecast (95% prediction interval)")
-            st.image(str(forecast_path), use_container_width=True)
+            st.image(str(forecast_path), width="stretch")
             f1, f2 = st.columns(2)
             with f1:
                 st.latex(r"\hat{y}_{t+h} \pm 1.96\,\hat{\sigma}_h")
@@ -194,5 +194,5 @@ with tab_trigger:
                 {"Actual": "Normal import", "Held (predicted anomaly)": pr["fp"], "Published (predicted normal)": pr["tn"]},
             ]
         )
-        st.dataframe(cm, hide_index=True, use_container_width=True)
+        st.dataframe(cm, hide_index=True, width="stretch")
         st.latex(r"\mathrm{precision} = \frac{TP}{TP + FP}, \qquad \mathrm{recall} = \frac{TP}{TP + FN}")

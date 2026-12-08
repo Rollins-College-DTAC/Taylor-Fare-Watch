@@ -108,7 +108,7 @@ else:
     st.dataframe(
         gs_df,
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
         column_config={
             "Field accuracy": st.column_config.NumberColumn(format="%.1%"),
             "Category accuracy": st.column_config.NumberColumn(format="%.1%"),
@@ -135,7 +135,7 @@ with r_col:
         st.dataframe(
             q_df,
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
             column_config={
                 "confidence": st.column_config.NumberColumn("Confidence", format="%.2f"),
             },
@@ -156,7 +156,7 @@ with i_col:
         for col in ("opened_at", "closed_at"):
             if col in inc_df.columns:
                 inc_df[col] = inc_df[col].map(fmt_ts)
-        st.dataframe(inc_df, hide_index=True, use_container_width=True)
+        st.dataframe(inc_df, hide_index=True, width="stretch")
     else:
         empty_state(
             "No incidents recorded",

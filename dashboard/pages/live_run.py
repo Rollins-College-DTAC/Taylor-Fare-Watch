@@ -185,7 +185,7 @@ def _render_step_detail(
                 st.dataframe(
                     calls_df,
                     hide_index=True,
-                    use_container_width=True,
+                    width="stretch",
                     column_config={
                         "Confidence": st.column_config.NumberColumn(format="%.2f"),
                         "Tokens": st.column_config.NumberColumn(format="%d"),
@@ -228,13 +228,13 @@ def _review_controls(incident_id: str) -> None:
     )
     release_col, reject_col = cols[-2], cols[-1]
     if release_col.button("Release", key=f"{DECISIONS[0]}-{incident_id}", type="primary",
-                          disabled=not name.strip(), use_container_width=True):
+                          disabled=not name.strip(), width="stretch"):
         if CLOUD:
             _dispatch(CLOUD, incident_id, DECISIONS[0], name.strip(), passcode)
         else:
             _resolve(incident_id, DECISIONS[0], name.strip())
     if reject_col.button("Reject", key=f"{DECISIONS[1]}-{incident_id}",
-                         disabled=not name.strip(), use_container_width=True):
+                         disabled=not name.strip(), width="stretch"):
         if CLOUD:
             _dispatch(CLOUD, incident_id, DECISIONS[1], name.strip(), passcode)
         else:
@@ -339,7 +339,7 @@ def _render_live_body() -> None:
 
     # 2) Full Graphviz flow diagram inside a neat card
     with st.expander("Pipeline flow diagram (Graphviz)", expanded=True):
-        st.graphviz_chart(build_flow_dot(chart_rows, chart_outcome), use_container_width=True)
+        st.graphviz_chart(build_flow_dot(chart_rows, chart_outcome), width="stretch")
 
     sql_log = sql_log_for_run(conn, run_id)
     model_calls = model_calls_for_run(conn, run_id)
