@@ -37,10 +37,18 @@ is simulated, so no real bookings or people are in it.
 It runs on its own, except one step: a person releases every hold.
 
 Note:
-45 seconds: A file arrives every minute. The agent skips repeats by their hash and masks
-personal details. A router sends each note to Jev to classify and each quote to Clairic to
-extract, with Claude Sonnet as the backup. Clean rows go to SQLite. Then a z-score decides:
-publish, or hold for me.
+45 seconds: Here's what happens every minute. A new file of fare quotes lands. First, the
+agent checks whether it has seen this exact file before. If it has, it skips it. Then it hides
+any personal details, like names or phone numbers.
+
+Next, a router decides which AI handles each part. Jev reads the seller notes and sorts them,
+and it also catches anything that looks like a trick. Clairic pulls out the facts: the airline,
+the date, the price. If Clairic isn't sure, Claude Sonnet steps in as a backup.
+
+The clean results go into a database. Then one statistic decides: publish the fare, or hold it
+for me. Everything runs on its own except that last step: a person releases every hold.
+
+(Point at each pill, left to right.)
 
 ---
 
@@ -67,10 +75,16 @@ $$z = \frac{x - \bar{x}}{s} = \frac{366.16 - 222.20}{25.17} = 5.72$$
 5.72 is more than 3, so the import was held for review.
 
 Note:
-40 seconds: This file's cheapest fare was $366, and normal was $222. That's 5.7 standard
-deviations away, well past my limit of 3. It was a seeded price spike, so the hold was right.
-My other hold was a false alarm. A quarantined quote made the price look high. The note said
-so, and that's why a person always decides.
+40 seconds: Here's how the agent decides. It takes this file's cheapest fare, $366, and
+compares it to the recent average, $222. Prices normally move about $25 either way, so this one
+is 5.7 of those steps away. My rule is anything past 3, so the agent held it and waited for me.
+(Slow down here: people are reading the formula.)
+
+It was right: this was a fake price spike I planted to test it. But my other hold was a false
+alarm. A quote had been set aside as suspicious, so the real cheapest fare was missing and the
+price looked high. The agent's note told me that.
+
+So the number doesn't decide if a fare is wrong. It decides when I should look. (Pause.)
 
 ---
 

@@ -85,7 +85,21 @@ SLIDES = """<!doctype html>
 <div class="reveal"><div class="slides">
 {{slides}}
 </div></div>
-<div class="deck-footer">{{author}} · {{title}}</div>
+<!-- Airport touches: a split-flap departures board on top, and a little plane that flies the
+     route from Chicago to Cancún along the bottom as the talk moves forward. -->
+<div class="board" aria-hidden="true">
+  <span class="board-title"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>Departures</span>
+  <span class="board-cell"><small>Flight</small><b class="flaps">FW 1208</b></span>
+  <span class="board-cell"><small>To</small><b class="flaps">CANCUN</b></span>
+  <span class="board-cell"><small>Gate</small><b class="flaps" id="board-gate"></b></span>
+  <span class="board-cell"><small>Status</small><b class="flaps" id="board-status"></b></span>
+  <span class="board-who">{{author}}</span>
+</div>
+<div class="route" aria-hidden="true">
+  <span class="route-end">ORD · MDW</span>
+  <span class="route-track"><span class="route-flown" id="route-flown"></span><span class="route-plane" id="route-plane"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span></span>
+  <span class="route-end">CUN</span>
+</div>
 <script src="{{katex}}/katex.min.js"></script>
 <script src="{{katex}}/contrib/auto-render.min.js"></script>
 <script src="{{reveal}}/dist/reveal.js"></script>
@@ -94,7 +108,35 @@ SLIDES = """<!doctype html>
 // Formulas are drawn before reveal.js starts, from the same pinned KaTeX as the page, so the
 // PDF print never waits on a download (reveal's math plugin fetches katex@latest at startup).
 renderMathInElement(document.querySelector(".slides"), {delimiters: [{left: "$$", right: "$$", display: true}, {left: "\\\\(", right: "\\\\)", display: false}]});
-Reveal.initialize({hash: true, slideNumber: "c/t", width: 1280, height: 720, plugins: [RevealNotes]});
+Reveal.initialize({hash: true, progress: false, slideNumber: false, controlsLayout: "edges",
+                   width: 1280, height: 720, plugins: [RevealNotes]});
+// Split-flap letters: each character is a tile that flips in, one after another.
+function flap(el, text) {
+  if (el.dataset.text === text) return;
+  el.dataset.text = text;
+  el.replaceChildren(...[...text].map((c, i) => {
+    const tile = document.createElement("i");
+    tile.textContent = c === " " ? "\u00a0" : c;
+    tile.style.animationDelay = (i * 45) + "ms";
+    return tile;
+  }));
+}
+document.querySelectorAll(".flaps:not([id])").forEach(el => flap(el, el.textContent));
+function onTheBoard() {
+  const i = Reveal.getIndices().h, n = Reveal.getTotalSlides();
+  const stamp = Reveal.getCurrentSlide().querySelector(".stamp");
+  const status = i === 0 ? "BOARDING" : i === n - 1 ? "ARRIVED"
+               : stamp ? stamp.textContent.trim().toUpperCase() : "ON TIME";
+  flap(document.getElementById("board-gate"), String(i + 1).padStart(2, "0") + "/" + String(n).padStart(2, "0"));
+  const st = document.getElementById("board-status");
+  flap(st, status);
+  st.classList.toggle("alert", !!stamp);
+  const done = n > 1 ? i / (n - 1) * 100 : 0;
+  document.getElementById("route-plane").style.left = done + "%";
+  document.getElementById("route-flown").style.width = done + "%";
+}
+Reveal.on("ready", onTheBoard);
+Reveal.on("slidechanged", onTheBoard);
 </script>
 </body>
 </html>
